@@ -1236,7 +1236,7 @@
         var origHtml = btn.innerHTML;
         isSubmitting = true;
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim ke Panel...';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Membuat Pesanan...';
 
         try {
           var res = await fetch(GAS_URL, {
@@ -1272,7 +1272,7 @@
           clearRequestId();
           try { localStorage.removeItem(CART_KEY); localStorage.removeItem(CUSTOMER_KEY); } catch (e) {}
           render();
-          showToast('Pesanan ' + orderCode + ' masuk ke panel');
+          showToast('Pesanan ' + orderCode + ' berhasil masuk antrian');
         } catch (err) {
           showToast(err && err.message ? err.message : 'Gagal mengirim ke panel');
         } finally {
