@@ -86,6 +86,8 @@
                     onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');"
                     class="h-8 sm:h-9 w-auto object-contain brightness-0 invert shrink-0"
                 >
+                <span class="h-6 w-px bg-gray-700 shrink-0" aria-hidden="true"></span>
+                <span class="text-sm sm:text-base font-extrabold tracking-wide text-white shrink-0">Lacak Pesanan</span>
                 <div id="headerLogoFallback" class="hidden flex items-center gap-2 shrink-0">
                     <div class="w-8 h-8 rounded-lg bg-white text-[#010101] flex items-center justify-center font-extrabold text-sm">S</div>
                     <span class="text-sm font-extrabold tracking-tight">Sohad Studio</span>
@@ -156,7 +158,7 @@
         <section id="resultSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-2">
 
             <!-- Kolom Kiri -->
-            <div class="lg:col-span-7 space-y-4">
+            <div id="trackingColumn" class="lg:col-span-7 space-y-4">
                 <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm space-y-5">
                     <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
                         <div class="min-w-0">
@@ -204,7 +206,7 @@
             </div>
 
             <!-- Kolom Kanan: Preview Nota (diambil dari Generator Nota Sohad Studio) -->
-            <div class="lg:col-span-5 flex flex-col items-center">
+            <div id="notaPreviewColumn" class="lg:col-span-5 flex flex-col items-center">
                 <div class="bg-slate-200 rounded-2xl border border-gray-300 w-full overflow-hidden shadow-lg flex flex-col">
                     <div class="bg-[#010101] text-white px-4 py-2.5 flex items-center justify-between gap-2 text-sm font-semibold">
                         <div class="flex items-center gap-2 min-w-0">
@@ -552,7 +554,6 @@
             const naturalW = 520;
             const naturalH = canvas.offsetHeight || 620;
 
-            // Batasi skala maksimal 0.78 (~405px) agar preview tetap ringkas & rapi
             const scale = Math.min(0.78, availableW / naturalW);
 
             canvas.style.transform = `scale(${scale})`;
@@ -560,7 +561,7 @@
             wrapper.style.height = `${Math.round(naturalH * scale)}px`;
         }
 
-        /* Unduh Nota PNG Resolusi Tinggi menggunakan html-to-image (identik dengan Generator Nota) */
+        /* Unduh Nota PNG Resolusi Tinggi menggunakan html-to-image */
         async function downloadNotaPNG() {
             if (!activeOrder) {
                 showToast('Muat pesanan terlebih dahulu.');
@@ -673,7 +674,23 @@
             const stageIdx = stageNames.indexOf(currentStage);
 
             document.getElementById('emptyState').classList.add('hidden');
-            document.getElementById('resultSection').classList.remove('hidden');
+            const resultSection = document.getElementById('resultSection');
+            const trackingColumn = document.getElementById('trackingColumn');
+            const notaPreviewColumn = document.getElementById('notaPreviewColumn');
+            const isAntri = currentStage === 'Antri';
+
+            resultSection.classList.remove('hidden');
+            if (notaPreviewColumn) {
+                notaPreviewColumn.classList.toggle('hidden', isAntri);
+            }
+            if (trackingColumn) {
+                trackingColumn.className = isAntri ? 'lg:col-span-12 space-y-4' : 'lg:col-span-7 space-y-4';
+            }
+            if (resultSection) {
+                resultSection.className = isAntri
+                    ? 'grid grid-cols-1 gap-5 items-start pt-2'
+                    : 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-2';
+            }
 
             document.getElementById('resOrderCode').textContent = code;
             document.getElementById('resMeta').textContent = `a.n. ${order.customerName || '-'} • Tanggal ${order.dateStr || '-'}`;
@@ -817,17 +834,35 @@
                 viewDpBox.classList.add('hidden');
             }
 
-            requestAnimationFrame(fitNotaPreview);
+            if (!isAntri) {
+                requestAnimationFrame(fitNotaPreview);
+            }
         }
 
         window.addEventListener('resize', fitNotaPreview);
 
         window.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
-            const idFromUrl = params.get('id');
-            if (idFromUrl) {
-                document.getElementById('searchOrderInput').value = idFromUrl;
-                handleSearchOrder(idFromUrl);
+            const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+            const orderFromUrl = (
+                params.get('order') ||
+                params.get('orderId') ||
+                params.get('no') ||
+                params.get('id') ||
+                hashParams.get('order') ||
+                hashParams.get('id') ||
+                ''
+            ).trim();
+
+            if (orderFromUrl) {
+                const input = document.getElementById('searchOrderInput');
+                if (input) {
+                    input.value = orderFromUrl;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                if (typeof handleSearchOrder === 'function') {
+                    handleSearchOrder(orderFromUrl);
+                }
             }
         });
     </script>
