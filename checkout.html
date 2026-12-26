@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+  <meta name="theme-color" content="#010101" />
+  <meta name="author" content="Sohad Studio" />
+  <meta name="store-name" content="Sohad Studio" />
+  <meta name="store-whatsapp" content="6285111311421" />
+  <meta name="gas-webapp-url" content="https://script.google.com/macros/s/AKfycbzX4392-OiNXwAp8qB2hidjnO9piGI0yeOKtJcy2xN0RaZfHqy3MrBPjxuNzft6LRfI4w/exec" />
+  <meta name="order-source" content="Website" />
+  <meta name="panel-url" content="https://panel.sohadstudio.web.id/" />
+  <title>Checkout</title>
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/sohadstudio/aset/main/Favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #010101;
+      --primary-dark: #262626;
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --text: #010101;
+      --text-muted: #6b7280;
+      --text-light: #9ca3af;
+      --border: #e5e7eb;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .sohad-hidden { display: none !important; }
+
+    /* Top Header (Disamakan dengan lacak.html) */
+    .co-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #010101;
+      color: #ffffff;
+      border-bottom: 1px solid #1f2937;
+      padding: 12px 16px;
+    }
+    .co-header-inner {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 clamp(12px, 3vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .co-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .co-back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #ffffff;
+      background: #ffffff;
+      color: #010101;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .co-back-btn:hover { background: #f3f4f6; border-color: #f3f4f6; }
+    .co-logo {
+      height: 34px;
+      width: auto;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+      flex-shrink: 0;
+    }
+    .co-divider {
+      height: 24px;
+      width: 1px;
+      background: #374151;
+      flex-shrink: 0;
+    }
+    .co-header h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    /* Main Container */
+    .co-container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px clamp(12px, 3vw, 24px) 24px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .co-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    /* Address Stripe */
+    .co-addr-stripe {
+      height: 4px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #010101 0px,
+        #010101 12px,
+        #ffffff 12px,
+        #ffffff 20px,
+        #525252 20px,
+        #525252 32px,
+        #ffffff 32px,
+        #ffffff 40px
+      );
+    }
+    .co-addr-body {
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .co-addr-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .co-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) { .co-grid-2 { grid-template-columns: 1fr; } }
+
+    .co-input, .co-textarea, .co-select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--primary);
+      background: var(--surface);
+      outline: none;
+      transition: var(--transition);
+    }
+    .co-input:focus, .co-textarea:focus, .co-select:focus { border-color: var(--primary); }
+    .co-textarea { min-height: 64px; resize: vertical; }
+
+    /* Store & Items */
+    .co-store-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .co-badge-official {
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .co-item {
+      display: grid;
+      grid-template-columns: 78px 1fr auto;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+    .co-item-thumb {
+      width: 78px;
+      height: 78px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--surface-alt);
+      position: relative;
+    }
+    .co-item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .co-item-weight {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: rgba(1, 1, 1, 0.85);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px 0 0 0;
+    }
+    .co-item-title { font-size: 14px; font-weight: 700; color: var(--primary); }
+    .co-item-variant { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .co-item-price { font-size: 14px; font-weight: 800; color: var(--primary); margin-top: 6px; }
+    .co-item-note {
+      width: 100%;
+      margin-top: 8px;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 0;
+      font-size: 12px;
+      background: transparent;
+      outline: none;
+    }
+    .co-item-note:focus { border-bottom-color: var(--primary); }
+    .co-qty-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+    .co-qty-box button {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .co-qty-box span {
+      min-width: 28px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #fff;
+      line-height: 28px;
+    }
+
+    /* Section Rows */
+    .co-section-pad { padding: 14px 16px; display: grid; gap: 10px; }
+    .co-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .co-ship-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 680px) { .co-ship-grid { grid-template-columns: 1fr; } }
+
+    .co-option-btn {
+      text-align: left;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      gap: 3px;
+      transition: var(--transition);
+    }
+    .co-option-btn.is-selected {
+      border-color: var(--primary);
+      background: var(--surface-alt);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .co-option-btn strong { font-size: 13px; font-weight: 800; color: var(--primary); }
+    .co-option-btn span { font-size: 11.5px; color: var(--text-muted); }
+
+    .co-info-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      font-size: 12.5px;
+      display: grid;
+      gap: 6px;
+    }
+    .co-maps-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .co-pay-list { display: grid; gap: 8px; }
+    .co-pay-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      text-align: left;
+      transition: var(--transition);
+    }
+    .co-pay-item.is-selected {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .co-pay-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .co-pay-item.is-selected .co-pay-check {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Summary */
+    .co-summary-rows {
+      padding: 14px 16px;
+      display: grid;
+      gap: 7px;
+      font-size: 13px;
+    }
+    .co-summary-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+    .co-summary-row b { color: var(--primary); font-weight: 700; }
+    .co-summary-total {
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Empty State */
+    .co-empty {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .co-empty i { font-size: 44px; color: #d1d5db; margin-bottom: 12px; display: block; }
+
+    /* Bottom Bar */
+    .co-bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px clamp(16px, 4vw, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .co-bottom-total-label { font-size: 12px; color: var(--text-muted); }
+    .co-bottom-total-val { font-size: 19px; font-weight: 900; color: var(--primary); line-height: 1.15; }
+    .co-submit-btn {
+      height: 48px;
+      padding: 0 26px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .co-submit-btn:hover { background: var(--primary-dark); }
+    .co-submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .co-toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 120;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .co-toast.is-shown { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Modal Konfirmasi Pesanan Masuk Panel */
+    .co-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(1, 1, 1, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .co-modal-overlay.is-open { display: flex; }
+    .co-modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: grid;
+      gap: 12px;
+    }
+    .co-modal-code {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--primary);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .co-modal-code strong { font-size: 18px; font-weight: 900; letter-spacing: 0.4px; }
+    .co-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .co-modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .co-modal-close:hover {
+      background: var(--primary-dark);
+      color: #ffffff;
+      border-color: var(--primary-dark);
+    }
+    .co-btn-dark {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .co-btn-outline {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="co-header">
+    <div class="co-header-inner">
+      <div class="co-header-left">
+        <button class="co-back-btn" id="co-back" type="button" aria-label="Kembali">
+          <i class="fas fa-arrow-left"></i>
+        </button>
+        <img
+          src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png"
+          alt="Sohad Studio"
+          class="co-logo"
+          onerror="this.style.display='none';"
+        />
+        <span class="co-divider" aria-hidden="true"></span>
+        <h1>Checkout</h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="co-container">
+    <div class="co-empty sohad-hidden" id="co-empty">
+      <i class="fas fa-shopping-bag"></i>
+      <p><strong>Belum ada barang di checkout</strong></p>
+      <p style="font-size:12px;margin-top:4px;">Pilih produk di katalog terlebih dahulu untuk melanjutkan checkout.</p>
+    </div>
+
+    <div id="co-content">
+      <!-- Alamat & Data Pemesan -->
+      <section class="co-card" id="co-addr-section">
+        <div class="co-addr-stripe"></div>
+        <div class="co-addr-body">
+          <div class="co-addr-head"><i class="fas fa-map-marker-alt"></i> Alamat &amp; Data Pemesan</div>
+          <div class="co-grid-2">
+            <input class="co-input" id="co-name" type="text" placeholder="Nama Lengkap *" />
+            <input class="co-input" id="co-phone" type="tel" placeholder="No. WhatsApp *" />
+          </div>
+          <input class="co-input" id="co-email" type="email" placeholder="Email (opsional, untuk info pesanan)" />
+          <textarea class="co-textarea" id="co-address" placeholder="Alamat Lengkap / Patokan Pengiriman (opsional)"></textarea>
+        </div>
+      </section>
+
+      <!-- Daftar Barang -->
+      <section class="co-card">
+        <div class="co-store-head">
+          <span class="co-badge-official">Official</span>
+          <span>Sohad Studio</span>
+        </div>
+        <div id="co-items-wrap"></div>
+        <div class="co-section-pad" style="border-top:1px solid var(--border);">
+          <input class="co-input" id="co-seller-note" type="text" placeholder="Pesan untuk penjual (opsional)..." />
+        </div>
+      </section>
+
+      <!-- Opsi Pengiriman -->
+      <section class="co-card">
+        <div class="co-section-pad">
+          <div class="co-section-title">
+            <span><i class="fas fa-truck"></i> Opsi Pengiriman</span>
+            <span id="co-weight-label" style="font-size:12px;color:var(--text-muted);font-weight:600;">0 gr</span>
+          </div>
+          <div class="co-ship-grid" id="co-ship-options">
+            <button type="button" class="co-option-btn is-selected" data-ship="Ambil di Toko (Mekar Baru)">
+              <strong>Ambil di Percetakan</strong>
+              <span>Mekar Baru, Tangerang · Rp 0</span>
+            </button>
+            <button type="button" class="co-option-btn" data-ship="Ekspedisi Reguler (J&T Express)">
+              <strong>Ekspedisi Reguler</strong>
+              <span>J&amp;T Express · Ongkir sesuai tarif</span>
+            </button>
+            <button type="button" class="co-option-btn" data-ship="Produk Digital (Kirim via WA / Email)">
+              <strong>Produk Digital</strong>
+              <span>Kirim via WA / Email · Rp 0</span>
+            </button>
+          </div>
+          <div class="co-info-box" id="co-ship-info"></div>
+        </div>
+      </section>
+
+      <!-- Metode Pembayaran -->
+      <section class="co-card">
+        <div class="co-section-pad">
+          <div class="co-section-title">
+            <span><i class="fas fa-wallet"></i> Metode Pembayaran</span>
+          </div>
+          <div class="co-pay-list" id="co-pay-options">
+            <button type="button" class="co-pay-item is-selected" data-pay="Transfer Bank BSI">
+              <div>
+                <div style="font-weight:800;font-size:13px;">Transfer Bank BSI</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">7315607552 a.n. Shofwatul Hady</div>
+              </div>
+              <span class="co-pay-check"><i class="fas fa-check"></i></span>
+            </button>
+            <button type="button" class="co-pay-item" data-pay="DANA / E-Wallet">
+              <div>
+                <div style="font-weight:800;font-size:13px;">DANA / E-Wallet</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">08158881421 a.n. Shofwatul Hady</div>
+              </div>
+              <span class="co-pay-check"><i class="fas fa-check"></i></span>
+            </button>
+            <button type="button" class="co-pay-item" data-pay="QRIS">
+              <div>
+                <div style="font-weight:800;font-size:13px;">QRIS Dinamis</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">Scan semua e-wallet &amp; m-banking</div>
+              </div>
+              <span class="co-pay-check"><i class="fas fa-check"></i></span>
+            </button>
+            <button type="button" class="co-pay-item" data-pay="Bayar di Toko (Cash)">
+              <div>
+                <div style="font-weight:800;font-size:13px;">Bayar di Toko (Cash)</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">Bayar saat pengambilan</div>
+              </div>
+              <span class="co-pay-check"><i class="fas fa-check"></i></span>
+            </button>
+          </div>
+          <div class="co-info-box" id="co-pay-info"></div>
+          <div id="co-qris-box"></div>
+        </div>
+      </section>
+
+      <!-- Rincian Pembayaran -->
+      <section class="co-card">
+        <div class="co-summary-rows">
+          <div class="co-summary-row"><span>Subtotal Pesanan (<span id="co-total-qty">0</span> pcs)</span><b id="co-subtotal">Rp 0</b></div>
+          <div class="co-summary-row"><span>Estimasi Berat</span><b id="co-total-weight">0 gr</b></div>
+          <div class="co-summary-row"><span>Biaya Pengiriman</span><b id="co-ship-fee">Rp 0</b></div>
+          <div class="co-summary-row co-summary-total"><span>Total Pembayaran</span><span id="co-grand-total">Rp 0</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="co-bottom-bar" id="co-bottom-bar">
+    <div>
+      <div class="co-bottom-total-label">Total Pembayaran</div>
+      <div class="co-bottom-total-val" id="co-bar-total">Rp 0</div>
+    </div>
+    <button class="co-submit-btn" id="co-submit" type="button">
+      <i class="fas fa-paper-plane"></i> Buat Pesanan
+    </button>
+  </div>
+
+  <div class="co-toast" id="co-toast"></div>
+
+  <div class="co-modal-overlay" id="co-order-modal" role="dialog" aria-modal="true" aria-labelledby="co-modal-title">
+    <div class="co-modal-card">
+      <div class="co-modal-head">
+        <div>
+          <h2 id="co-modal-title" style="font-size:19px;font-weight:900;">Pesanan Berhasil Dibuat</h2>
+        </div>
+        <button class="co-modal-close" id="co-modal-close" type="button" aria-label="Tutup popup">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="co-modal-code">
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);">Nomor Pesanan</div>
+          <strong id="co-modal-code-val">SHD-000000</strong>
+        </div>
+        <button class="co-btn-dark" id="co-modal-copy" type="button" style="height:34px;padding:0 12px;font-size:12px;">Salin</button>
+      </div>
+      <div id="co-modal-meta" style="font-size:12.5px;color:#374151;line-height:1.6;"></div>
+      <div style="display:grid;gap:8px;margin-top:4px;">
+        <a class="co-btn-dark" id="co-modal-track-link" href="https://sohadstudio.github.io/newstore/lacak.html" target="_blank" rel="noopener noreferrer">
+          <i class="fas fa-route"></i> Lihat Progres Pesanan
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORE_WA = '6285111311421';
+      var STORE_NAME = 'Sohad Studio';
+      var GAS_URL = (document.querySelector('[name="gas-webapp-url"]')?.content || '').trim();
+      var ORDER_SOURCE = (document.querySelector('[name="order-source"]')?.content || 'Website').trim();
+      var TRACK_URL = 'https://sohadstudio.github.io/newstore/lacak.html';
+
+      // Isi dengan string EMV QRIS statis resmi Sohad Studio (jika kosong, QRIS dinamis akan memberi info fallback)
+      var QRIS_STATIS_SOHAD = '';
+
+      var CART_KEY = 'sohadStoreCart';
+      var CUSTOMER_KEY = 'sohadStoreCustomer';
+      var HISTORY_STORAGE_KEY = 'sohad_riwayat_penjualan';
+      var REQ_ID_KEY = 'sohadCheckoutRequestId';
+      var selectedShip = 'Ambil di Toko (Mekar Baru)';
+      var selectedPay = 'Transfer Bank BSI';
+      var qrisTimer = null;
+      var toastTimer = null;
+      var isSubmitting = false;
+
+      function byId(id) { return document.getElementById(id); }
+
+      function formatRp(num) {
+        var n = Math.round(Number(num) || 0);
+        return 'Rp ' + n.toLocaleString('id-ID');
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        var el = byId('co-toast');
+        if (!el) return;
+        el.textContent = String(msg || '');
+        el.classList.add('is-shown');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('is-shown');
+        }, 2800);
+      }
+
+      function decodeBase64Utf8(b64) {
+        var normalized = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+        var pad = normalized.length % 4;
+        if (pad) normalized += '='.repeat(4 - pad);
+        var bin = atob(normalized);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        if (typeof TextDecoder !== 'undefined') {
+          return new TextDecoder('utf-8').decode(bytes);
+        }
+        return decodeURIComponent(escape(bin));
+      }
+
+      function normalizeCart(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        return rawList
+          .map(function (it, idx) {
+            if (!it || typeof it !== 'object') return null;
+            var title = String(it.title || it.name || '').trim();
+            if (!title) return null;
+            var id = String(it.id || it.sku || '').trim();
+            var variant = String(it.variant || 'Standar').trim();
+            var key = String(it.key || (id || title) + '::' + variant + '::' + idx);
+            return {
+              key: key,
+              id: id,
+              title: title,
+              variant: variant,
+              unit: String(it.unit || 'Pcs').trim(),
+              price: Math.max(0, Number(it.price) || 0),
+              weight: Math.max(0, Number(it.weight) || 0),
+              qty: Math.max(1, parseInt(it.qty, 10) || 1),
+              note: String(it.note || '').trim(),
+              image: String(it.image || it.img || '').trim()
+            };
+          })
+          .filter(Boolean);
+      }
+
+      function mapDeliveryMethodForPanel(shipLabel) {
+        var s = String(shipLabel || '').toLowerCase();
+        if (s.indexOf('ambil') !== -1 || s.indexOf('toko') !== -1 || s.indexOf('digital') !== -1) {
+          return 'Ambil Ditempat';
+        }
+        if (s.indexOf('j&t') !== -1 || s.indexOf('ekspedisi') !== -1) {
+          return 'J&T Express';
+        }
+        return shipLabel || 'Ambil Ditempat';
+      }
+
+      function getRequestId() {
+        try {
+          var saved = sessionStorage.getItem(REQ_ID_KEY);
+          if (saved) return saved;
+        } catch (e) {}
+        var id = 'REQ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+        try { sessionStorage.setItem(REQ_ID_KEY, id); } catch (e) {}
+        return id;
+      }
+
+      function clearRequestId() {
+        try { sessionStorage.removeItem(REQ_ID_KEY); } catch (e) {}
+      }
+
+      function normalizePhone(raw) {
+        var d = String(raw || '').replace(/\D/g, '');
+        if (!d) return '';
+        return d.startsWith('0') ? '62' + d.slice(1) : d;
+      }
+
+      function getTodayIndoDate() {
+        var d = new Date();
+        return String(d.getDate()).padStart(2, '0') + '/' +
+          String(d.getMonth() + 1).padStart(2, '0') + '/' +
+          d.getFullYear();
+      }
+
+      function saveLocalIncomingOrder(orderCode, payload) {
+        try {
+          var existing = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || '[]');
+          if (!Array.isArray(existing)) existing = [];
+          var record = {
+            id: orderCode,
+            orderId: orderCode,
+            source: ORDER_SOURCE,
+            customerName: payload.customerName,
+            customerPhone: payload.customerPhone,
+            customerEmail: payload.customerEmail,
+            customerAddress: payload.customerAddress,
+            buyerNote: payload.buyerNote,
+            deliveryMethod: payload.deliveryMethod,
+            paymentMethod: payload.paymentMethod,
+            paymentStatus: payload.paymentStatus,
+            shippingFee: payload.shippingFee,
+            shippingFeeMode: payload.shippingFeeMode,
+            total: payload.total,
+            paidAmount: payload.paidAmount,
+            remainingAmount: payload.remainingAmount,
+            items: payload.items,
+            dateStr: getTodayIndoDate(),
+            orderStage: 'Antri',
+            acceptedToNota: false,
+            stockDeducted: false,
+            createdAt: new Date().toISOString()
+          };
+          var idx = existing.findIndex(function (item) { return item && item.id === orderCode; });
+          if (idx !== -1) existing[idx] = record;
+          else existing.unshift(record);
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(existing));
+        } catch (e) {}
+      }
+
+      function buildWhatsAppNotaUrl(orderCode, payload) {
+        var lines = [
+          'Halo *' + STORE_NAME + '*, pesanan saya sudah masuk ke panel:',
+          'No. Pesanan: *' + orderCode + '*',
+          'Nama: ' + payload.customerName,
+          'No. WA: ' + payload.customerPhone,
+          'Pengiriman: ' + selectedShip,
+          'Pembayaran: ' + payload.paymentMethod + ' (' + payload.paymentStatus + ')',
+          'Total: *' + formatRp(payload.total) + '*'
+        ];
+        return 'https://wa.me/' + STORE_WA + '?text=' + encodeURIComponent(lines.join('\n'));
+      }
+
+      function buildTrackOrderUrl(orderCode) {
+        var code = String(orderCode || '').trim();
+        if (!code) return TRACK_URL;
+        var sep = TRACK_URL.indexOf('?') === -1 ? '?' : '&';
+        return TRACK_URL + sep + 'order=' + encodeURIComponent(code);
+      }
+
+      function consumeIncomingPayload() {
+        var params = new URLSearchParams(window.location.search || '');
+        var fromParam = (params.get('from') || params.get('source') || '').toLowerCase();
+        var refHost = '';
+        try { refHost = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) {}
+
+        var hash = window.location.hash || '';
+        var hashMatch = hash.match(/cart=([^&]+)/);
+        var hasWinName = typeof window.name === 'string' && window.name.indexOf('SOHAD_CHECKOUT_PAYLOAD:') === 0;
+
+        var payload = null;
+        if (hashMatch && hashMatch[1]) {
+          try { payload = JSON.parse(decodeBase64Utf8(hashMatch[1])); } catch (e) {}
+        }
+        if (!payload && hasWinName) {
+          try { payload = JSON.parse(window.name.slice('SOHAD_CHECKOUT_PAYLOAD:'.length)); } catch (e) {}
+        }
+
+        var isFromNewStore =
+          fromParam === 'newstore' ||
+          fromParam === 'store' ||
+          fromParam === 'web-baru' ||
+          refHost.indexOf('newstore') !== -1 ||
+          refHost.indexOf('sohadstudio.github.io') !== -1;
+
+        if (!isFromNewStore && !payload) return null;
+
+        try {
+          localStorage.removeItem(CART_KEY);
+          localStorage.removeItem(CUSTOMER_KEY);
+        } catch (e) {}
+        try { if (hasWinName) window.name = ''; } catch (e) {}
+
+        var items = normalizeCart(Array.isArray(payload) ? payload : (payload && payload.cart));
+        if (items.length) {
+          try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) {}
+        }
+
+        var cust = (payload && payload.customer) ? payload.customer : null;
+        if (cust) {
+          try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(cust)); } catch (e) {}
+        }
+
+        if (hashMatch || window.location.search) {
+          try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
+        }
+
+        return { items: items, customer: cust };
+      }
+
+      var incoming = consumeIncomingPayload();
+
+      function initCart() {
+        if (incoming) return incoming.items;
+        try {
+          var raw = localStorage.getItem(CART_KEY);
+          if (raw === null) return [];
+          return normalizeCart(JSON.parse(raw));
+        } catch (e) {
+          return [];
+        }
+      }
+
+      var cart = initCart();
+
+      function saveCart() {
+        try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+        render();
+      }
+
+      function saveCustomer() {
+        try {
+          localStorage.setItem(CUSTOMER_KEY, JSON.stringify({
+            name: byId('co-name').value.trim(),
+            phone: byId('co-phone').value.trim(),
+            email: byId('co-email').value.trim(),
+            address: byId('co-address').value.trim(),
+            sellerNote: byId('co-seller-note').value.trim(),
+            shipping: selectedShip,
+            payment: selectedPay
+          }));
+        } catch (e) {}
+      }
+
+      function getTotals() {
+        var qty = 0, weight = 0, subtotal = 0;
+        cart.forEach(function (it) {
+          var q = Math.max(1, parseInt(it.qty, 10) || 1);
+          qty += q;
+          weight += (Number(it.weight) || 0) * q;
+          subtotal += (Number(it.price) || 0) * q;
+        });
+        var shipFee = 0;
+        return { qty: qty, weight: weight, subtotal: subtotal, shipFee: shipFee, total: subtotal + shipFee };
+      }
+
+      function hitungCRC16(str) {
+        var crc = 0xFFFF;
+        for (var c = 0; c < str.length; c++) {
+          crc ^= str.charCodeAt(c) << 8;
+          for (var i = 0; i < 8; i++) {
+            crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          }
+        }
+        return ('0000' + (crc & 0xFFFF).toString(16).toUpperCase()).slice(-4);
+      }
+
+      function buatQRISDinamis(nominal) {
+        var raw = String(QRIS_STATIS_SOHAD || '').trim();
+        if (!raw || raw.length < 10) return '';
+        var qris = raw.slice(0, -4).replace('010211', '010212');
+        var nom = Math.round(Number(nominal) || 0).toString();
+        var tag = '54' + ('00' + nom.length).slice(-2) + nom;
+        var pos = qris.indexOf('5802ID');
+        var baru = pos !== -1 ? (qris.slice(0, pos) + tag + qris.slice(pos)) : (qris + tag);
+        return baru + hitungCRC16(baru);
+      }
+
+      function renderQRIS(total) {
+        var box = byId('co-qris-box');
+        if (qrisTimer) { clearInterval(qrisTimer); qrisTimer = null; }
+        box.innerHTML = '';
+        if (selectedPay !== 'QRIS' || total <= 0) return;
+
+        var endsAt = Date.now() + 5 * 60 * 1000;
+        box.innerHTML =
+          '<div style="border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;background:#fff;margin-top:6px;">' +
+            '<div style="font-size:12px;background:#f3f4f6;color:#010101;padding:6px 10px;border-radius:8px;margin-bottom:10px;font-weight:700;">' +
+              'Batas waktu QRIS: <span id="co-qris-cd">05:00</span>' +
+            '</div>' +
+            '<div style="font-weight:900;font-size:14px;">SOHAD STUDIO</div>' +
+            '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Nominal: <b>' + formatRp(total) + '</b></div>' +
+            '<div id="co-qris-qr" style="display:flex;justify-content:center;"></div>' +
+          '</div>';
+
+        var qrEl = byId('co-qris-qr');
+        var qrisPayload = buatQRISDinamis(total);
+        if (!qrisPayload) {
+          if (qrEl) qrEl.innerHTML = '<div style="font-size:12px;color:#374151;">QRIS statis belum diatur. Silakan transfer ke BSI atau DANA.</div>';
+          return;
+        }
+        if (typeof QRCode !== 'undefined' && qrEl) {
+          try {
+            new QRCode(qrEl, { text: qrisPayload, width: 170, height: 170, correctLevel: QRCode.CorrectLevel.L });
+          } catch (e) {
+            qrEl.innerHTML = '<div style="font-size:12px;color:#010101;">QRIS gagal dirender, silakan gunakan BSI atau DANA.</div>';
+          }
+        }
+
+        function tick() {
+          var rem = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+          var cd = byId('co-qris-cd');
+          if (cd) cd.textContent = ('0' + Math.floor(rem / 60)).slice(-2) + ':' + ('0' + (rem % 60)).slice(-2);
+          if (rem <= 0 && qrisTimer) { clearInterval(qrisTimer); qrisTimer = null; }
+        }
+        tick();
+        qrisTimer = setInterval(tick, 1000);
+      }
+
+      function updateShipInfo() {
+        var box = byId('co-ship-info');
+        var addrEl = byId('co-address');
+        var hideAddr = selectedShip.indexOf('Ambil di Toko') !== -1 || selectedShip.indexOf('Produk Digital') !== -1;
+        addrEl.style.display = hideAddr ? 'none' : '';
+        if (hideAddr) addrEl.value = '';
+
+        if (selectedShip.indexOf('Ambil di Toko') !== -1) {
+          box.innerHTML =
+            '<div><b>Ambil di Percetakan</b> — Jl. Masjid Nurul Huda No. 27, Kp. Buaran, Ds. Waliwis, Kec. Mekar Baru, Kab. Tangerang 15550.</div>' +
+            '<a class="co-maps-btn" href="https://maps.app.goo.gl/He9PK1jcK7dZNuW36" target="_blank" rel="noopener noreferrer"><i class="fas fa-location-arrow"></i> Lihat Lokasi di Maps</a>';
+        } else if (selectedShip.indexOf('Ekspedisi') !== -1) {
+          box.innerHTML = '<div><b>Ekspedisi Reguler (J&amp;T Express)</b> — Ongkir di tempat / sesuai tarif ekspedisi.</div>';
+        } else {
+          box.innerHTML = '<div><b>Produk Digital</b> — File / akses dikirim ke WhatsApp atau Email setelah pembayaran terkonfirmasi.</div>';
+        }
+      }
+
+      function updatePayInfo(total) {
+        var box = byId('co-pay-info');
+        if (selectedPay === 'Transfer Bank BSI') {
+          box.innerHTML = '<div><b>Transfer Bank BSI</b> — No. Rek <b>7315607552</b> a.n. Shofwatul Hady · Nominal <b>' + formatRp(total) + '</b></div>';
+        } else if (selectedPay === 'DANA / E-Wallet') {
+          box.innerHTML = '<div><b>DANA / E-Wallet</b> — No. <b>08158881421</b> a.n. Shofwatul Hady · Nominal <b>' + formatRp(total) + '</b></div>';
+        } else if (selectedPay === 'QRIS') {
+          box.innerHTML = '<div><b>QRIS Dinamis</b> — Scan kode di bawah sesuai nominal <b>' + formatRp(total) + '</b>.</div>';
+        } else {
+          box.innerHTML = '<div><b>Bayar di Toko (Cash)</b> — Bayar <b>' + formatRp(total) + '</b> saat pengambilan.</div>';
+        }
+        renderQRIS(total);
+      }
+
+      function render() {
+        var emptyEl = byId('co-empty');
+        var contentEl = byId('co-content');
+        var barEl = byId('co-bottom-bar');
+
+        if (!cart.length) {
+          emptyEl.classList.remove('sohad-hidden');
+          contentEl.classList.add('sohad-hidden');
+          barEl.classList.add('sohad-hidden');
+          renderQRIS(0);
+          return;
+        }
+
+        emptyEl.classList.add('sohad-hidden');
+        contentEl.classList.remove('sohad-hidden');
+        barEl.classList.remove('sohad-hidden');
+
+        byId('co-items-wrap').innerHTML = cart.map(function (it) {
+          var q = Math.max(1, parseInt(it.qty, 10) || 1);
+          var linePrice = (Number(it.price) || 0) * q;
+          var lineWeight = (Number(it.weight) || 0) * q;
+          return (
+            '<div class="co-item">' +
+              '<div class="co-item-thumb">' +
+                '<img src="' + escapeHtml(it.image) + '" alt="' + escapeHtml(it.title) + '" onerror="this.src=\'https://placehold.co/200x200/010101/ffffff?text=Sohad\'" />' +
+                (lineWeight > 0 ? '<span class="co-item-weight">' + lineWeight + ' gr</span>' : '') +
+              '</div>' +
+              '<div>' +
+                '<div class="co-item-title">' + escapeHtml(it.title) + '</div>' +
+                '<div class="co-item-variant">Varian: ' + escapeHtml(it.variant || 'Standar') + '</div>' +
+                '<div class="co-item-price">' + formatRp(linePrice) + '</div>' +
+                '<input class="co-item-note" data-note-key="' + escapeHtml(it.key) + '" type="text" placeholder="Catatan item (opsional)..." value="' + escapeHtml(it.note || '') + '" />' +
+              '</div>' +
+              '<div class="co-qty-box">' +
+                '<button type="button" class="js-dec" data-key="' + escapeHtml(it.key) + '" aria-label="Kurangi">-</button>' +
+                '<span>' + q + '</span>' +
+                '<button type="button" class="js-inc" data-key="' + escapeHtml(it.key) + '" aria-label="Tambah">+</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        var t = getTotals();
+        byId('co-weight-label').textContent = t.weight + ' gr';
+        byId('co-total-qty').textContent = t.qty;
+        byId('co-total-weight').textContent = t.weight + ' gr';
+        byId('co-subtotal').textContent = formatRp(t.subtotal);
+        byId('co-ship-fee').textContent = formatRp(t.shipFee);
+        byId('co-grand-total').textContent = formatRp(t.total);
+        byId('co-bar-total').textContent = formatRp(t.total);
+
+        updateShipInfo();
+        updatePayInfo(t.total);
+      }
+
+      byId('co-items-wrap').addEventListener('click', function (e) {
+        var btn = e.target.closest('.js-dec, .js-inc');
+        if (!btn) return;
+        var key = btn.getAttribute('data-key');
+        var idx = cart.findIndex(function (it) { return it.key === key; });
+        if (idx === -1) return;
+        var next = (parseInt(cart[idx].qty, 10) || 1) + (btn.classList.contains('js-inc') ? 1 : -1);
+        if (next <= 0) cart.splice(idx, 1);
+        else cart[idx].qty = next;
+        saveCart();
+      });
+
+      byId('co-items-wrap').addEventListener('input', function (e) {
+        var inp = e.target.closest('[data-note-key]');
+        if (!inp) return;
+        var found = cart.find(function (it) { return it.key === inp.getAttribute('data-note-key'); });
+        if (found) {
+          found.note = inp.value;
+          try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (err) {}
+        }
+      });
+
+      byId('co-ship-options').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-ship]');
+        if (!btn) return;
+        selectedShip = btn.getAttribute('data-ship');
+        this.querySelectorAll('[data-ship]').forEach(function (el) { el.classList.toggle('is-selected', el === btn); });
+        saveCustomer();
+        render();
+      });
+
+      byId('co-pay-options').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-pay]');
+        if (!btn) return;
+        selectedPay = btn.getAttribute('data-pay');
+        this.querySelectorAll('[data-pay]').forEach(function (el) { el.classList.toggle('is-selected', el === btn); });
+        saveCustomer();
+        render();
+      });
+
+      ['co-name', 'co-phone', 'co-email', 'co-address', 'co-seller-note'].forEach(function (id) {
+        byId(id).addEventListener('input', saveCustomer);
+      });
+
+      byId('co-submit').addEventListener('click', async function () {
+        if (isSubmitting) return;
+        if (!cart.length) return showToast('Keranjang masih kosong');
+
+        var name = byId('co-name').value.trim();
+        var phone = normalizePhone(byId('co-phone').value);
+        var email = byId('co-email').value.trim() || 'sohadstudio@gmail.com';
+        var addr = byId('co-address').value.trim();
+        var sellerNote = byId('co-seller-note').value.trim();
+
+        if (!name) { byId('co-name').focus(); return showToast('Isi Nama Lengkap terlebih dahulu'); }
+        if (!phone) { byId('co-phone').focus(); return showToast('Isi No. WhatsApp terlebih dahulu'); }
+        if (!GAS_URL) return showToast('URL Apps Script panel belum diatur');
+
+        var t = getTotals();
+        var reqId = getRequestId();
+        var isCash = selectedPay.toLowerCase().indexOf('cash') !== -1 || selectedPay.toLowerCase().indexOf('toko') !== -1;
+        var paymentStatus = isCash ? 'BELUM LUNAS' : 'LUNAS';
+        var paidAmount = isCash ? 0 : t.total;
+        var deliveryForPanel = mapDeliveryMethodForPanel(selectedShip);
+        var noteParts = [];
+        if (sellerNote) noteParts.push(sellerNote);
+        if (selectedPay) noteParts.push('Bayar: ' + selectedPay);
+        if (selectedShip && deliveryForPanel !== selectedShip) noteParts.push('Opsi: ' + selectedShip);
+
+        var payload = {
+          clientRequestId: reqId,
+          source: ORDER_SOURCE,
+          customerName: name,
+          customerPhone: phone,
+          customerEmail: email,
+          customerAddress: addr,
+          buyerNote: noteParts.join(' | ') || addr,
+          deliveryMethod: deliveryForPanel,
+          shippingFee: t.shipFee,
+          shippingFeeMode: 'GABUNG',
+          paymentMethod: selectedPay,
+          paymentStatus: paymentStatus,
+          total: t.total,
+          paidAmount: paidAmount,
+          remainingAmount: Math.max(0, t.total - paidAmount),
+          orderStage: 'Antri',
+          acceptedToNota: false,
+          items: cart.map(function (it) {
+            return {
+              sku: it.id || '',
+              name: it.title,
+              variant: it.variant || 'Standar',
+              note: it.note || '',
+              weight: Number(it.weight) || 0,
+              price: Number(it.price) || 0,
+              qty: Math.max(1, parseInt(it.qty, 10) || 1)
+            };
+          })
+        };
+
+        var btn = this;
+        var origHtml = btn.innerHTML;
+        isSubmitting = true;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim ke Panel...';
+
+        try {
+          var res = await fetch(GAS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'createOrder',
+              clientRequestId: reqId,
+              data: payload
+            })
+          });
+          var json = await res.json();
+          var orderCode = json?.orderNumber || json?.orderId || json?.id || json?.data?.orderId || '';
+          if (!res.ok || !(json?.ok === true || json?.status === 'ok') || !orderCode) {
+            throw new Error(json?.message || json?.error || 'Gagal mencatat pesanan ke panel');
+          }
+
+          saveLocalIncomingOrder(orderCode, payload);
+
+          byId('co-modal-code-val').textContent = orderCode;
+          byId('co-modal-meta').innerHTML =
+            'Pemesan: <b>' + escapeHtml(name) + '</b><br/>' +
+            'Sumber: <b>' + escapeHtml(ORDER_SOURCE) + '</b><br/>' +
+            'Pengiriman: <b>' + escapeHtml(deliveryForPanel) + '</b><br/>' +
+            'Pembayaran: <b>' + escapeHtml(selectedPay) + '</b> (' + paymentStatus + ')<br/>' +
+            'Total: <b>' + formatRp(t.total) + '</b>';
+          byId('co-modal-track-link').href = buildTrackOrderUrl(orderCode);
+          var waLink = byId('co-modal-wa');
+          if (waLink) waLink.href = buildWhatsAppNotaUrl(orderCode, payload);
+          byId('co-order-modal').classList.add('is-open');
+
+          cart = [];
+          clearRequestId();
+          try { localStorage.removeItem(CART_KEY); localStorage.removeItem(CUSTOMER_KEY); } catch (e) {}
+          render();
+          showToast('Pesanan ' + orderCode + ' masuk ke panel');
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Gagal mengirim ke panel');
+        } finally {
+          isSubmitting = false;
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      });
+
+      byId('co-modal-copy').addEventListener('click', function () {
+        var code = byId('co-modal-code-val').textContent || '';
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(code).catch(function () {});
+        }
+        showToast('Nomor pesanan disalin');
+      });
+      byId('co-modal-close').addEventListener('click', function () {
+        byId('co-order-modal').classList.remove('is-open');
+      });
+      byId('co-order-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('is-open');
+      });
+
+      byId('co-back').addEventListener('click', function () {
+        if (window.opener && !window.opener.closed) {
+          try { window.opener.focus(); } catch (e) {}
+          try {
+            window.close();
+            return;
+          } catch (e) {}
+        }
+
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          var fallbackUrl = 'https://tessohad.blogspot.com/';
+          try {
+            if (document.referrer) fallbackUrl = document.referrer;
+          } catch (e) {}
+          window.location.href = fallbackUrl;
+        }
+      });
+
+      var cust = (incoming && incoming.customer) || null;
+      if (!cust) {
+        try { cust = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || 'null'); } catch (e) {}
+      }
+      if (cust) {
+        if (cust.name) byId('co-name').value = cust.name;
+        if (cust.phone) byId('co-phone').value = cust.phone;
+        if (cust.email) byId('co-email').value = cust.email;
+        if (cust.address) byId('co-address').value = cust.address;
+        if (cust.sellerNote) byId('co-seller-note').value = cust.sellerNote;
+        if (cust.shipping) {
+          selectedShip = cust.shipping;
+          document.querySelectorAll('[data-ship]').forEach(function (el) {
+            el.classList.toggle('is-selected', el.getAttribute('data-ship') === selectedShip);
+          });
+        }
+        if (cust.payment) {
+          selectedPay = cust.payment;
+          document.querySelectorAll('[data-pay]').forEach(function (el) {
+            el.classList.toggle('is-selected', el.getAttribute('data-pay') === selectedPay);
+          });
+        }
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
